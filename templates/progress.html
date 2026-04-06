@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisualVoice — Progress</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --green-mid: #2ecc54; --gold: #FFD700; --bg: #0f1f13; --card-bg: #162a1b; --border: #243d2b; --text: #e8f5ec; --muted: #7aad88; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Nunito', sans-serif; }
+        body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+        
+        .sidebar { width: 240px; background: #111d15; border-right: 1px solid var(--border); padding: 1.5rem 1rem; position: fixed; height: 100vh; display: flex; flex-direction: column; }
+        .sidebar a { display: block; color: var(--muted); text-decoration: none; padding: 12px; margin-bottom: 5px; border-radius: 10px; font-weight: bold; }
+        .sidebar a:hover { background: rgba(46,204,84,0.1); color: var(--green-mid); }
+        .sidebar a.active { background: rgba(46,204,84,0.15); color: var(--green-mid); }
+        .nav-divider { height: 1px; background: var(--border); margin: 10px 5px; }
+        
+        .main { margin-left: 240px; padding: 3rem; flex: 1; max-width: 900px; }
+        h1 { font-family: 'Fredoka One'; font-size: 2.2rem; margin-bottom: 0.5rem; }
+        
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+        .stat-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 2rem; display: flex; align-items: center; gap: 1.5rem; }
+        .stat-icon { font-size: 3rem; background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 15px; }
+        .stat-val { font-family: 'Fredoka One'; font-size: 2.5rem; color: var(--gold); line-height: 1; }
+        .stat-lbl { font-size: 1rem; font-weight: bold; color: var(--muted); margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <h2 style="font-family:'Fredoka One'; color:var(--green-mid); margin-bottom:2rem; padding-left:10px;">🤟 VisualVoice</h2>
+    <nav style="flex:1;">
+        <a href="dashboard.html">🏠 Dashboard</a>
+        <a href="learn.html">📚 Learn</a>
+        <a href="practice.html">📷 Practice</a>
+        <a href="progress.html" class="active">📊 Progress</a>
+        <a href="trophies.html">🏆 Trophies</a>
+        <a href="leaderboard.html">🥇 Leaderboard</a>
+        
+        <div class="nav-divider"></div>
+        
+        <a href="#">🏪 Shop</a>
+        <a href="#">⚙️ Settings</a>
+        <a href="login.html" id="logout-link">🚪 Log Out</a>
+    </nav>
+    <div style="padding: 1rem; background: var(--card-bg); border-radius: 15px; text-align: center;">
+        <div id="sb-name" style="font-weight: bold;">Loading...</div>
+        <div id="sb-level" style="font-size: 0.8rem; color: var(--gold);">⚡ -- XP</div>
+    </div>
+</aside>
+
+<main class="main">
+    <h1>📊 Your Progress</h1>
+    <p style="color: var(--muted);">Track your ASL mastery journey.</p>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">⚡</div>
+            <div>
+                <div class="stat-val" id="val-xp">0</div>
+                <div class="stat-lbl">Total XP Earned</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🔥</div>
+            <div>
+                <div class="stat-val" style="color: #ff6b35;" id="val-streak">0</div>
+                <div class="stat-lbl">Day Streak</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🔤</div>
+            <div>
+                <div class="stat-val" style="color: #4a9eff;" id="val-signs">0</div>
+                <div class="stat-lbl">Signs Practiced</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🎯</div>
+            <div>
+                <div class="stat-val" style="color: var(--green-mid);">94%</div>
+                <div class="stat-lbl">Average Accuracy</div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script type="module">
+    import { requireAuth, logOut } from './js/auth.js';
+    import { getUserProgress } from './js/progress.js';
+
+    async function init() {
+        try {
+            const user = await requireAuth();
+            const prog = await getUserProgress(user.uid);
+            
+            document.getElementById('sb-name').textContent = prog.name;
+            document.getElementById('sb-level').textContent = `⚡ ${prog.xp} XP`;
+
+            // Wire up the Logout Button
+            document.getElementById('logout-link').addEventListener('click', async (e) => {
+                e.preventDefault();
+                await logOut();
+            });
+
+            // Update Stats
+            document.getElementById('val-xp').textContent = prog.xp;
+            document.getElementById('val-streak').textContent = prog.streak;
+            document.getElementById('val-signs').textContent = Math.floor(prog.xp / 10); // Estimate signs based on XP
+        } catch (error) {
+            console.error("Initialization failed:", error);
+        }
+    }
+    init();
+</script>
+</body>
+</html>

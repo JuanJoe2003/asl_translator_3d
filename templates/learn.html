@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisualVoice — Learn</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --green-dark: #1a7a2e; --green-mid: #2ecc54; --green-light: #57e07a;
+            --gold: #FFD700; --gold-dark: #d4a800; --bg: #0f1f13;
+            --sidebar-bg: #111d15; --card-bg: #162a1b; --card-bg2: #1c3322;
+            --border: #243d2b; --text: #e8f5ec; --muted: #7aad88;
+            --danger: #ff4757; --streak: #ff6b35; --xp-blue: #4a9eff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar { width: 240px; min-height: 100vh; background: var(--sidebar-bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 1.5rem 1rem; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; transition: transform 0.3s ease; }
+        .sidebar-logo { font-family: 'Fredoka One', cursive; font-size: 1.7rem; color: var(--green-mid); padding: 0.5rem 0.5rem 1.5rem; display: flex; align-items: center; gap: 0.5rem; }
+        .sidebar-nav { flex: 1; }
+        .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: 14px; margin-bottom: 0.3rem; cursor: pointer; transition: all 0.2s; color: var(--muted); font-weight: 700; font-size: 0.95rem; text-decoration: none; border: 2px solid transparent; }
+        .nav-item:hover { background: rgba(46,204,84,0.08); color: var(--green-light); }
+        .nav-item.active { background: rgba(46,204,84,0.15); color: var(--green-mid); border-color: rgba(46,204,84,0.25); }
+        .nav-item i { width: 20px; text-align: center; }
+        .nav-divider { height: 1px; background: var(--border); margin: 0.8rem 0.5rem; }
+        .sidebar-user { background: var(--card-bg); border-radius: 16px; padding: 1rem; border: 1px solid var(--border); }
+        .user-info { display: flex; align-items: center; gap: 0.75rem; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--green-mid), var(--green-dark)); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 900; color: #fff; border: 2px solid var(--gold); }
+        .user-name { font-size: 0.88rem; font-weight: 800; color: var(--text); }
+        .user-level { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+
+        /* ===== MAIN ===== */
+        .main { margin-left: 240px; flex: 1; padding: 2rem; max-width: calc(100vw - 240px); }
+        .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+        .top-bar h1 { font-family: 'Fredoka One', cursive; font-size: 2rem; color: var(--text); }
+        .top-bar p { color: var(--muted); font-size: 0.9rem; font-weight: 600; margin-top: 0.2rem; }
+
+        /* ===== UNIT HEADER ===== */
+        .unit-section { margin-bottom: 3rem; }
+        .unit-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2.5rem; padding: 1.2rem 1.5rem; background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; position: relative; overflow: hidden; }
+        .unit-header.unit-current::before { content: ''; position: absolute; right: -20px; top: -20px; width: 120px; height: 120px; border-radius: 50%; opacity: 0.15; background: radial-gradient(circle, var(--gold), transparent); }
+        .unit-icon { font-size: 2.5rem; flex-shrink: 0; }
+        .unit-meta { flex: 1; }
+        .unit-title { font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: var(--text); margin-bottom: 0.2rem; }
+        .unit-sub { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+        .unit-badge { padding: 0.35rem 0.9rem; border-radius: 20px; font-size: 0.78rem; font-weight: 900; background: rgba(255,215,0,0.15); color: var(--gold); border: 1px solid rgba(255,215,0,0.3); }
+
+        /* ===== BEAUTIFUL STRAIGHT PATH GRID ===== */
+        .lessons-grid { display: flex; flex-direction: column; align-items: center; gap: 2.5rem; padding: 1rem 0; position: relative; }
+        .lessons-grid::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 6px; background: linear-gradient(to bottom, var(--gold), var(--border)); transform: translateX(-50%); z-index: 0; border-radius: 6px; box-shadow: 0 0 15px rgba(255,215,0,0.2); }
+        .lesson-row { display: flex; justify-content: center !important; width: 100%; position: relative; z-index: 1; }
+        .lesson-node { position: relative; cursor: pointer; transition: transform 0.2s ease; }
+        .lesson-node:hover { transform: scale(1.08); }
+        
+        .lesson-btn { width: 85px; height: 85px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Fredoka One', cursive; font-size: 2.5rem; color: #fff; background: linear-gradient(135deg, #2a5c1a, #1f8c3a); border: 4px solid var(--gold); position: relative; box-shadow: 0 8px 25px rgba(0,0,0,0.5); animation: glowPulse 2.5s ease-in-out infinite; }
+        @keyframes glowPulse { 0%, 100% { box-shadow: 0 8px 25px rgba(0,0,0,0.5), 0 0 0 0 rgba(255,215,0,0.4); } 50% { box-shadow: 0 8px 25px rgba(0,0,0,0.5), 0 0 0 15px rgba(255,215,0,0); } }
+        
+        .lesson-label { position: absolute; bottom: -32px; left: 50%; transform: translateX(-50%); font-size: 0.9rem; font-family: 'Fredoka One', cursive; color: var(--gold); white-space: nowrap; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+
+        /* ===== LESSON POPUP WITH MEDIA ===== */
+        .lesson-popup { position: fixed; z-index: 999; background: var(--card-bg2); border: 2px solid var(--green-mid); border-radius: 20px; padding: 1.2rem 1.5rem; width: 280px; box-shadow: 0 20px 60px rgba(0,0,0,0.8); display: none; flex-direction: column; gap: 0.8rem; }
+        .lesson-popup.show { display: flex; animation: popIn 0.2s ease; }
+        @keyframes popIn { from { opacity: 0; transform: translateY(10px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        
+        /* New Media Container */
+        .popup-media { width: 100%; height: 160px; object-fit: contain; background: rgba(255,255,255,0.03); border-radius: 12px; margin-bottom: 0.2rem; border: 1px solid var(--border); padding: 5px; }
+        
+        .popup-title { font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: var(--text); text-align: center; }
+        .popup-sub { font-size: 0.85rem; color: var(--muted); font-weight: 700; text-align: center; }
+        .popup-stats { display: flex; justify-content: center; gap: 1rem; padding: 0.8rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .popup-stat { font-size: 0.85rem; font-weight: 800; color: var(--text); text-align: center; }
+        .popup-stat span { display: block; color: var(--muted); font-size: 0.7rem; font-weight: 700; }
+        .popup-start-btn { background: linear-gradient(135deg, var(--green-mid), var(--green-dark)); color: #fff; border: none; border-radius: 12px; padding: 0.8rem; font-family: 'Fredoka One', cursive; font-size: 1.05rem; cursor: pointer; width: 100%; transition: all 0.2s; }
+        .popup-start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(46,204,84,0.35); }
+        .popup-close { position: absolute; top: -15px; right: -15px; background: var(--card-bg); border: 2px solid var(--border); color: var(--text); border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem; box-shadow: 0 4px 10px rgba(0,0,0,0.4); z-index: 10; }
+        .popup-close:hover { background: var(--danger); border-color: var(--danger); }
+
+        .hamburger { display: none; position: fixed; top: 1rem; left: 1rem; z-index: 200; background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.5rem 0.65rem; cursor: pointer; color: var(--text); font-size: 1.1rem; }
+        @media (max-width: 768px) { .sidebar { transform: translateX(-100%); } .sidebar.open { transform: translateX(0); } .main { margin-left: 0; max-width: 100vw; padding: 1.5rem 1rem; padding-top: 4rem; } .hamburger { display: flex; } }
+    </style>
+</head>
+<body>
+
+<button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><span>🤟</span> VisualVoice</div>
+    <nav class="sidebar-nav">
+        <a href="dashboard.html" class="nav-item"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="learn.html" class="nav-item active"><i class="fas fa-graduation-cap"></i> Learn</a>
+        <a href="practice.html" class="nav-item"><i class="fas fa-camera"></i> Practice</a>
+        <a href="progress.html" class="nav-item"><i class="fas fa-chart-bar"></i> Progress</a>
+        <a href="trophies.html" class="nav-item"><i class="fas fa-trophy"></i> Trophies</a>
+        <a href="leaderboard.html" class="nav-item"><i class="fas fa-users"></i> Leaderboard</a>
+        <div class="nav-divider"></div>
+        <a href="login.html" class="nav-item" id="logout-link"><i class="fas fa-sign-out-alt"></i> Log Out</a>
+    </nav>
+    <div class="sidebar-user">
+        <div class="user-info">
+            <div class="user-avatar" id="sb-avatar">?</div>
+            <div>
+                <div class="user-name" id="sb-name">Loading...</div>
+                <div class="user-level" id="sb-level">⚡ 0 XP</div>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<main class="main">
+    <div class="top-bar">
+        <div>
+            <h1>📚 Learn ASL Alphabet</h1>
+            <p>Master these letters in alphabetical order.</p>
+        </div>
+    </div>
+
+    <div id="units-container"></div>
+</main>
+
+<div class="lesson-popup" id="lesson-popup">
+    <button class="popup-close" onclick="closePopup()"><i class="fas fa-times"></i></button>
+    <img id="popup-media" class="popup-media" src="" alt="ASL Demonstration" />
+    
+    <div class="popup-title" id="popup-title">Lesson Title</div>
+    <div class="popup-sub" id="popup-sub">Practice this sign</div>
+    <div class="popup-stats">
+        <div class="popup-stat" id="popup-xp">+10 XP<span>Reward</span></div>
+        <div class="popup-stat" id="popup-time">~1 min<span>Duration</span></div>
+    </div>
+    <button class="popup-start-btn" id="popup-btn" onclick="startLesson()">Start Lesson 🚀</button>
+</div>
+
+<script type="module" src="js/learn.js"></script>
+</body>
+</html>

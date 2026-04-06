@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisualVoice — Trophies</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --green-mid: #2ecc54; --gold: #FFD700; --bg: #0f1f13; --card-bg: #162a1b; --border: #243d2b; --text: #e8f5ec; --muted: #7aad88; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Nunito', sans-serif; }
+        body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+        
+        .sidebar { width: 240px; background: #111d15; border-right: 1px solid var(--border); padding: 1.5rem 1rem; position: fixed; height: 100vh; display: flex; flex-direction: column; }
+        .sidebar a { display: block; color: var(--muted); text-decoration: none; padding: 12px; margin-bottom: 5px; border-radius: 10px; font-weight: bold; }
+        .sidebar a:hover { background: rgba(46,204,84,0.1); color: var(--green-mid); }
+        .sidebar a.active { background: rgba(46,204,84,0.15); color: var(--green-mid); }
+        .nav-divider { height: 1px; background: var(--border); margin: 10px 5px; }
+        
+        .main { margin-left: 240px; padding: 3rem; flex: 1; max-width: 1000px; }
+        h1 { font-family: 'Fredoka One'; font-size: 2.2rem; margin-bottom: 0.5rem; }
+        
+        .trophy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+        .trophy { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 2rem; text-align: center; transition: transform 0.2s; }
+        .trophy:hover { transform: translateY(-5px); border-color: var(--gold); }
+        .trophy.locked { opacity: 0.4; filter: grayscale(100%); }
+        .trophy.locked:hover { transform: none; border-color: var(--border); }
+        .t-icon { font-size: 4rem; margin-bottom: 1rem; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5)); }
+        .t-title { font-weight: 800; font-size: 1.1rem; margin-bottom: 0.5rem; }
+        .t-desc { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <h2 style="font-family:'Fredoka One'; color:var(--green-mid); margin-bottom:2rem; padding-left:10px;">🤟 VisualVoice</h2>
+    <nav style="flex:1;">
+        <a href="dashboard.html">🏠 Dashboard</a>
+        <a href="learn.html">📚 Learn</a>
+        <a href="practice.html">📷 Practice</a>
+        <a href="progress.html">📊 Progress</a>
+        <a href="trophies.html" class="active">🏆 Trophies</a>
+        <a href="leaderboard.html">🥇 Leaderboard</a>
+        
+        <div class="nav-divider"></div>
+        
+        <a href="#">🏪 Shop</a>
+        <a href="#">⚙️ Settings</a>
+        <a href="login.html" id="logout-link">🚪 Log Out</a>
+    </nav>
+    <div style="padding: 1rem; background: var(--card-bg); border-radius: 15px; text-align: center;">
+        <div id="sb-name" style="font-weight: bold;">Loading...</div>
+        <div id="sb-level" style="font-size: 0.8rem; color: var(--gold);">⚡ -- XP</div>
+    </div>
+</aside>
+
+<main class="main">
+    <h1>🏆 Achievements</h1>
+    <p style="color: var(--muted);">Unlock these by practicing and earning XP.</p>
+    
+    <div class="trophy-grid" id="trophy-grid">
+        </div>
+</main>
+
+<script type="module">
+    import { requireAuth, logOut } from './js/auth.js';
+    import { getUserProgress } from './js/progress.js';
+
+    async function init() {
+        try {
+            const user = await requireAuth();
+            const prog = await getUserProgress(user.uid);
+            
+            document.getElementById('sb-name').textContent = prog.name;
+            document.getElementById('sb-level').textContent = `⚡ ${prog.xp} XP`;
+
+            // Wire up the Logout Button
+            document.getElementById('logout-link').addEventListener('click', async (e) => {
+                e.preventDefault();
+                await logOut();
+            });
+
+            const allTrophies = [
+                { icon: "🌟", title: "First Sign", desc: "Earned your first 10 XP.", reqXp: 10 },
+                { icon: "🔥", title: "Warming Up", desc: "Reached 100 XP.", reqXp: 100 },
+                { icon: "🔤", title: "Alphabet Pro", desc: "Reached 500 XP.", reqXp: 500 },
+                { icon: "🥇", title: "Gold Signer", desc: "Reached 1000 XP.", reqXp: 1000 },
+                { icon: "⚡", title: "Speed Demon", desc: "Reached 2500 XP.", reqXp: 2500 },
+                { icon: "💎", title: "Diamond Hands", desc: "Reached 5000 XP.", reqXp: 5000 }
+            ];
+
+            const grid = document.getElementById('trophy-grid');
+            allTrophies.forEach(t => {
+                const isUnlocked = prog.xp >= t.reqXp;
+                grid.innerHTML += `
+                    <div class="trophy ${isUnlocked ? '' : 'locked'}">
+                        <div class="t-icon">${t.icon}</div>
+                        <div class="t-title">${t.title}</div>
+                        <div class="t-desc">${t.desc}</div>
+                    </div>
+                `;
+            });
+        } catch (error) {
+            console.error("Initialization failed:", error);
+        }
+    }
+    init();
+</script>
+</body>
+</html>
